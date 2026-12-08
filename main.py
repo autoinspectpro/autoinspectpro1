@@ -3240,15 +3240,61 @@ def create_pdf(
     )
 
     countries = [
-        "Литва",
-        "Словения",
-        "Словакия",
-        "Чехия",
-        "Венгрия",
-        "Италия",
-        "Румыния",
-        "Германия",
+        ("Литва", "lithuania"),
+        ("Словения", "slovenia"),
+        ("Словакия", "slovakia"),
+        ("Чехия", "czechia"),
+        ("Венгрия", "hungary"),
+        ("Италия", "italy"),
+        ("Румыния", "romania"),
+        ("Германия", "germany"),
     ]
+
+    def make_flag(country_code: str) -> BytesIO:
+        """Генерирует простой флаг страны (приблизительно)."""
+        w, h = 60, 40
+        img = Image.new("RGB", (w, h), (255, 255, 255))
+        draw = ImageDraw.Draw(img)
+
+        if country_code == "lithuania":
+            draw.rectangle([0, 0, w, h//3], fill=(253, 185, 19))
+            draw.rectangle([0, h//3, w, 2*h//3], fill=(0, 106, 68))
+            draw.rectangle([0, 2*h//3, w, h], fill=(200, 16, 46))
+        elif country_code == "slovenia":
+            draw.rectangle([0, 0, w, h//3], fill=(255, 255, 255))
+            draw.rectangle([0, h//3, w, 2*h//3], fill=(0, 92, 171))
+            draw.rectangle([0, 2*h//3, w, h], fill=(237, 28, 36))
+        elif country_code == "slovakia":
+            draw.rectangle([0, 0, w, h//3], fill=(255, 255, 255))
+            draw.rectangle([0, h//3, w, 2*h//3], fill=(11, 78, 162))
+            draw.rectangle([0, 2*h//3, w, h], fill=(238, 28, 37))
+        elif country_code == "czechia":
+            draw.rectangle([0, 0, w, h//2], fill=(255, 255, 255))
+            draw.rectangle([0, h//2, w, h], fill=(215, 20, 26))
+            draw.polygon([(0, 0), (0, h), (w//3, h//2)], fill=(17, 69, 126))
+        elif country_code == "hungary":
+            draw.rectangle([0, 0, w, h//3], fill=(206, 17, 38))
+            draw.rectangle([0, h//3, w, 2*h//3], fill=(255, 255, 255))
+            draw.rectangle([0, 2*h//3, w, h], fill=(0, 135, 81))
+        elif country_code == "italy":
+            draw.rectangle([0, 0, w//3, h], fill=(0, 146, 70))
+            draw.rectangle([w//3, 0, 2*w//3, h], fill=(255, 255, 255))
+            draw.rectangle([2*w//3, 0, w, h], fill=(206, 43, 55))
+        elif country_code == "romania":
+            draw.rectangle([0, 0, w//3, h], fill=(0, 43, 127))
+            draw.rectangle([w//3, 0, 2*w//3, h], fill=(252, 209, 22))
+            draw.rectangle([2*w//3, 0, w, h], fill=(206, 17, 38))
+        elif country_code == "germany":
+            draw.rectangle([0, 0, w, h//3], fill=(0, 0, 0))
+            draw.rectangle([0, h//3, w, 2*h//3], fill=(221, 0, 0))
+            draw.rectangle([0, 2*h//3, w, h], fill=(255, 206, 0))
+        else:
+            draw.rectangle([0, 0, w, h], fill=(200, 200, 200))
+
+        output = BytesIO()
+        img.save(output, format="PNG")
+        output.seek(0)
+        return output
 
     country_style = ParagraphStyle(
         "CountryItem",
@@ -3263,12 +3309,30 @@ def create_pdf(
         row = []
         for j in range(3):
             if i + j < len(countries):
-                row.append(
-                    Paragraph(
-                        f"✓ {countries[i + j]}",
-                        country_style
-                    )
+                name, code = countries[i + j]
+                flag_img = RLImage(
+                    make_flag(code),
+                    width=12 * mm,
+                    height=8 * mm
                 )
+                text = Paragraph(
+                    f"✓ {name}",
+                    country_style
+                )
+                cell = Table(
+                    [[flag_img, text]],
+                    colWidths=[14 * mm, 38 * mm]
+                )
+                cell.setStyle(
+                    TableStyle([
+                        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                        ("LEFTPADDING", (0, 0), (-1, -1), 2),
+                        ("RIGHTPADDING", (0, 0), (-1, -1), 2),
+                        ("TOPPADDING", (0, 0), (-1, -1), 2),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+                    ])
+                )
+                row.append(cell)
             else:
                 row.append("")
         country_rows.append(row)
