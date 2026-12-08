@@ -3784,7 +3784,7 @@ async def generate_and_send_report(
         for language, language_suffix in (("ru", "RU"), ("de", "DE")):
             pdf = create_pdf(**report_args, language=language)
             filename = (
-                f"LIPGUS_GRUP_{language_suffix}_"
+                f"AVANTA_RUS_{language_suffix}_"
                 f"{data['make']}_{data['model']}_AKT_OSMOTRA.pdf"
             )
             filename = filename.replace("/", "_").replace("\\", "_")
